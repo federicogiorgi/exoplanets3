@@ -47,3 +47,7 @@ All public. The scripts download the NASA Exoplanet Archive, the Extrasolar Plan
 - `known_lists/`: community candidates from [ExoFOP](https://exofop.ipac.caltech.edu/tess/), the [TESS eclipsing binaries](https://doi.org/10.3847/1538-4365/ac324a), and the candidate lists cited in the paper
 
 This work has made use of data from the European Space Agency (ESA) mission [Gaia](https://www.cosmos.esa.int/gaia), processed by the Gaia Data Processing and Analysis Consortium (DPAC), and of the NASA Exoplanet Archive, operated by the California Institute of Technology under contract with NASA.
+
+## License
+
+The code is released under the [MIT license](LICENSE). The input data belong to their sources and keep their own terms.
