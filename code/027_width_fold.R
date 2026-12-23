@@ -1,0 +1,8 @@
+# Step 027. Do the line widths of the flagged candidates follow the orbit? In a pair of stars the lines separate and merge along it, once or twice per turn.
+# For every star: the variance of the squared width explained by a wave at the orbital period and at half of it, against 2,000 shuffles of its passages.
+# Out: results/027_width_fold.tsv
+suppressPackageStartupMessages(library(data.table)); set.seed(1); D <- "planet_data/raw/gaia_dr4_passages/"; info <- fread("data/020_line_width.tsv.gz", colClasses = list(character = "source_id"))
+r <- rbindlist(lapply(list.files(D, "csv$"), function(f) { x <- fread(paste0(D, f), colClasses = list(character = "source_id")); q <- info[source_id == sub(".csv", "", f, fixed = TRUE)]; x <- x[!is.na(vbroad) & vbroad_invalid_reason %in% c(0, 16) & is.finite(obs_time_rv)]
+  if (nrow(x) < 10 || !is.finite(q$period)) return(NULL); a <- 2 * pi * x$obs_time_rv / q$period; X <- qr(cbind(1, cos(a), sin(a), cos(2 * a), sin(2 * a))); y <- x$vbroad^2; s <- function(y) 1 - sum(qr.resid(X, y)^2) / sum((y - mean(y))^2); s0 <- s(y)
+  q[, .(gaia_candidate_id, kind, verdict, period = round(period), pexo = round(pexo, 2), m2_dark = round(m2_dark * 1047.35, 1), passages = nrow(x), width_low = round(min(x$vbroad), 1), width_high = round(max(x$vbroad), 1), explained = round(s0, 2), p = (1 + sum(replicate(2000, s(sample(y))) >= s0)) / 2001)] }))
+r <- r[order(p)]; fwrite(r, "results/027_width_fold.tsv", sep = "\t"); print(r[, .(stars = .N, follow_orbit = sum(p < .05), expected_by_chance = round(.05 * .N, 1), strong = sum(p < .005)), by = verdict]); print(r[verdict != "quiet"], nrows = 60)

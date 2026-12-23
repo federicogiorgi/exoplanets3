@@ -1,0 +1,246 @@
+Text S1. Settings of the tests
+==============================
+
+Giorgi, F.M. Single-point unreliability: from single-cell transcriptomics to exoplanet discovery.
+
+This text lists the settings of each test of the paper, says which of them were
+written before the results were seen, and lists every change made afterwards,
+with its reason. All dates are in December 2026. "Section" and "Table" refer to
+the paper and to its Supplementary Materials.
+
+
+1. Kepler against K2 (Sections 2.4, 2.5, 3.3 and 3.4)
+-----------------------------------------------------
+Status: exploratory. The settings were not written before the data were seen.
+
+Stars        Dwarfs with Gaia DR4 temperature 3900 to 6800 K and log g above 3.9.
+Features     Temperature, log g and metallicity, each scaled to unit variance and
+             limited to 4 standard deviations.
+Planets      Small: 1.4 to 4 Earth radii. Giant: 4 to 16 Earth radii.
+             Periods of 1 to 25 days.
+Planet lists Kepler: the candidates selected by the automated vetting of DR25. K2:
+             the uniform list of Zink et al. (2021).
+Neighbors    The most similar stars of the learning survey, the same number for every
+             star: as many as are needed to expect 20 planets on average, between
+             1000 and 8000. For small planets they are 1824 stars of Kepler or 8000
+             of K2, for giant planets 8000 of either. The stars of the tested survey
+             are first gathered into 1500 compact groups (k-means), and the
+             neighbors are those of the center of each group. The planets expected
+             are scaled to the total found in the learning survey. The frequency is
+             drawn towards the average by 5 expected planets.
+Test         Poisson regression of the planets found on the logarithm of the
+             predicted frequency, with the expected planets of every star as
+             offset and a free constant.
+Error        The stars of both surveys are drawn again with replacement, 500 times,
+             each with all its planets.
+Chance       The planets of the learning survey are scrambled among its stars, 2000
+             times (200 for the modified samples), and the whole calculation is
+             repeated. Each star receives planets in proportion to its detection
+             probability, and stars with several planets keep them together. The
+             measure is the improvement of the likelihood over a single frequency
+             for all stars.
+
+Changes made after the results were known
+(a) Planet list. The first version used the cumulative Kepler table, whose labels
+    include later work on single planets. The recovery of artificial transits was
+    measured for the automated vetting of DR25, so the list now is the automated one
+    (3700 planets instead of 4124). No conclusion changed.
+(b) Chance. The first version scrambled the planets of the tested survey, 200 times,
+    and compared slopes. This asks whether the tested planets follow a given
+    prediction, not whether learning from the other survey matters. Now the planets
+    of the learning survey are scrambled. Predictions learned from scrambled planets
+    are almost equal for all stars, so their slopes can be large by chance (95% of
+    them are below 0.7 to 1.7, regardless of sign). The likelihood does not have this
+    fault.
+(c) Error. The first version gave the error of the regression, which takes the
+    prediction as exact. The new errors are up to twice as large.
+(d) Two checks were added: without the low-priority candidates of K2, and with
+    detection probabilities weighted by the planets of K2 instead of those of Kepler.
+(e) Equal numbers of stars. The comparison with simpler rules (Table S13) was added.
+(f) K2 without Gaia. With the new test, giant planets learned in K2 no longer predict
+    Kepler better than chance (p = 0.20). Small planets do in both directions.
+
+
+2. Planned confirmation on TESS (not yet done)
+----------------------------------------------
+Status: written after the results of test 1, and before any table of TESS stars
+was built or examined. No result is reported in the paper.
+
+Claim        The planet frequency of a neighborhood of similar stars, learned from
+             Kepler and K2 together, predicts the planets that TESS finds.
+Settings     As in test 1, with the features scaled on the Kepler and K2 stars.
+Planet list  A uniform list only, with its own detection probability. The TESS
+             Objects of Interest are not a uniform list and do not qualify.
+Success      Small planets: slope above 0.5, and above 95% of 200 scrambled
+             controls. (Note added later: section 1 shows that slopes of scrambled
+             controls are poorly defined. The likelihood will be reported too.) Giant planets: the same; they are the positive control. If
+             they fail, the detection model is wrong and the small planets are
+             not interpreted.
+Failure      To be reported with the same prominence as success.
+
+
+3. More features of the star (Section 3.3, Table S4)
+----------------------------------------------------
+Status: written before the outcome was seen.
+
+Base         The neighborhoods of test 1.
+Added        One at a time, then all together: mass and age from Gaia, speed across
+             the sky corrected for the motion of the Sun, and the sign of an unseen
+             companion (RUWE).
+Accepted if  The prediction improves over the base with p < 0.005 in both
+             directions (learned in Kepler and tested in K2, and the reverse).
+Comparison   A flexible regression with smooth terms and pairwise interactions.
+
+
+4. Planets discovered later (Sections 2.6 and 3.5, Table S6)
+------------------------------------------------------------
+Status: written before the outcome was seen.
+
+Learned from The Kepler DR25 list only, published in 2017. K2 is not used, because
+             its uniform list is of 2021.
+Main test    Stars outside the Kepler list with a planet known by 2018, dwarfs in the
+             range of test 1. Outcome: another confirmed planet from 2019 on.
+             Simple ranking to beat: brightness, method of the first discovery,
+             number of known planets, year of the first.
+Success      The neighborhood frequency of small planets improves the simple ranking
+             with one-sided p < 0.05.
+Second test  Searched Kepler stars. Outcome: a planet confirmed from 2019 on that was
+             not in the DR25 list, neither as planet nor as candidate. Simple ranking
+             to beat: detection probability of the star, brightness, number of known
+             planets. The planets of the star itself are left out of its
+             neighborhood.
+Note         The parameters of the stars are those of Gaia DR4, thus later than 2018.
+             The planets are not.
+Result       Main test: met (p = 0.009). The area under the curve rises by 0.023, with
+             a 95% range of -0.006 to 0.064. Second test: p = 0.049, but 0.089 without
+             the planets that the list of 2017 had seen and rejected, and the area
+             under the curve does not rise.
+
+Changes made after the results were known. The first version learned the frequencies
+from the cumulative Kepler table, which is later than 2017, and in the second test
+counted the small planets of a star twice among its known planets. With the automated
+list of 2017 the numbers changed from p = 0.013 and p = 0.073 to those above. The row
+without the rejected planets and the uncertainty of the area under the curve were added.
+
+
+5. Line widths of Gaia candidates (Sections 2.7 and 3.6, Table S7)
+------------------------------------------------------------------
+Status: written before the outcome was seen; changed after a first version.
+
+Flag         Scatter of the line width above that of 99% of the 200 most similar
+             comparison stars. The same rule for the scatter of the velocity.
+Checks       Comparison stars held out, and confirmed planets, must be flagged about 1%
+             of the time, and known double-lined pairs far more often.
+
+Changes
+(a) Comparison stars. As first written, the comparison stars were random stars,
+    matched also by their mean width. This version flagged only 2 of 63 known
+    near-equal pairs (1 expected by chance) and could not have found anything.
+    Random stars include many pairs and fast rotators, which set the limit too
+    high, and matching by width compares a pair, whose lines are widened, with
+    fast rotators. The final version compares each star with quiet stars (RUWE
+    below 1.15 and constant velocity), matched in temperature, log g, brightness
+    in the spectrometer and number of observations. It was tuned only on known
+    pairs and comparison stars. With the first version, the candidates had been
+    flagged no more often than chance (8 of 2480).
+(b) Single candidates. A simulation was planned to state, for each candidate, how
+    likely a pair would have been flagged. It did not reproduce the known pairs
+    and was dropped. Only the sensitivity measured on known pairs is used, and
+    only for groups of candidates.
+(c) Width along the orbit. This test was added after the results of the groups
+    were known, because it examines the flagged candidates.
+(d) Other choices (Table S14). Added after the results were known: known pairs in which
+    the second star gives more than 20% of the light, and false flags measured on
+    random stars.
+
+
+6. Gaia orbits against archived velocities (Sections 2.8 and 3.6, Table S8)
+---------------------------------------------------------------------------
+Status: written before any curve was examined; changed after a first run.
+
+Stars        Gaia astrometric candidates within 12 arcsec of a star in the archives
+             of HARPS, HIRES, the California Legacy Survey and Lick Observatory.
+             Each velocity is used once.
+Fitted       The amplitude relative to the prediction, one offset for each
+             instrument (HARPS before and after its change of fiber in 2015
+             apart), and one additional noise term. Period and phase may move
+             within the errors given by Gaia. The sign of the curve is free,
+             because positions alone cannot give it.
+Tested if    At least 8 nights over at least a quarter of the period.
+Agreement    p < 0.01 and amplitude within 2 standard errors of 1.
+Controls     Candidates around stars whose planets were already known.
+
+Changes. The first run showed the controls and the candidates together, so the
+following changes were made with all results in view.
+(a) Chance test. At first only the phase of the orbit was drawn at random. This was
+    too strict to be useful: with the right period and a free sign, many wrong
+    phases fit in part, and even the well-known planet 14 Her b (amplitude 1.00)
+    reached only p = 0.03. The random orbits now have a random period too, from
+    a third to three times the period. The error of the amplitude now includes
+    the error of Gaia on the size and the tilt of the orbit.
+(b) Contradiction. At first: amplitude below 0.5 by more than 3 standard errors,
+    with an error below 0.2. Now: amplitude more than 3 combined errors below 1,
+    where the combined error includes the error of the prediction. An orbit that
+    may be almost face-on predicts no safe velocity.
+(c) Neighbors. A match beyond 2 arcsec is listed and not judged.
+
+
+7. Dips in TESS light curves (Sections 2.9, 2.10 and 3.7, Tables S9 to S12)
+---------------------------------------------------------------------------
+Status: written before any dip was searched. The limits of the checks were set on
+the stars whose TIC number ends in 0 (one in ten) and then applied unchanged to
+the others.
+
+Sectors      14 and 40: of the 29 pairs of sectors two years apart that were compared,
+             the one with the most TESS Objects of Interest with a period above 10
+             days that should dip in both.
+Search       A box below a smooth curve (second degree, fitted on both sides), six
+             lengths from 1.5 to 13 h, steps of 30 min. The noise is the larger of
+             two estimates: the scatter of the depths along the light curve, and
+             the scatter around the dip. At most eight dips per star and sector.
+             Upward spikes are removed first.
+Checks       Table S9.
+Joining      One dip in each sector, the same depth (within 3 errors plus 15%) and
+             the same length (at most one step apart). Allowed periods: the time
+             between the dips divided by a whole number, 5 days or more, minus those
+             that would have shown another dip where there are data.
+
+Goals written beforehand, and results on the test stars
+(a) At least 80% of the dips of known planets with expected strength above 10, on good
+    data, are found and pass every check; the same for artificial planets.
+    Result: 93% and 90%. Met.
+(b) Fewer than 1 false single dip per 1000 stars, in each sector.
+    Result: 1.15 and 1.29. Missed. (Stars with at least one: 0.97 and 1.10 per 1000.)
+(c) False joined pairs below 10% of the real ones.
+    Result: 0.03 expected (dips of different stars) against 43 real. Met. In the
+    light curves turned upside down there are 2.
+
+Changes and notes
+(a) Known planets. Before any was examined, the main number was limited to periods
+    above 5 days, because the search keeps at most eight dips per star and sector.
+    "Good data" means at least 80% of the dip measured, and at least 60% of both
+    sides.
+(b) Expected strength. The definition was corrected before the known planets were
+    judged. It now includes the noise added by the side curves (10 to 43%), as in
+    the strength that the search itself measures.
+(c) Artificial planets larger than 22 Earth radii were left out.
+(d) A rule against restless stars was tried on the tuning stars and dropped. It lost
+    12 to 16% of good dips and removed almost no false ones.
+(e) While the code of the checks was being tested, the counts of the first 900 test
+    stars (artificial and upside-down dips, provisional limits) were seen. The
+    limits were still chosen only on the tuning stars.
+(f) Joining code. The first version joined the artificial planets, the exchanged dips
+    and the real stars with different versions of the code. All numbers now come from
+    the same one, applied to sectors 14 and 40. The joined stars are the same.
+
+
+8. Allowed periods against Gaia orbits (Sections 2.10 and 3.8)
+--------------------------------------------------------------
+Status: one comparison, made after the joined stars were final. The dips were not
+changed afterwards.
+
+Stars        Joined stars with a Gaia DR4 orbit of 5 to 1000 days.
+Agreement    The Gaia period differs from an allowed period by less than 0.2%.
+Companions   In 20 of the 23 stars the companion measured by Gaia is a star (orbit with
+             spectroscopic or eclipsing solution, or velocity above 3 km/s).
+Chance       Each Gaia period shifted at random by 1 to 10%, 400 times.
