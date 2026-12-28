@@ -1,0 +1,9 @@
+# Step 045f. TIC 233236594: the three dips measured one by one, the one of sector 22 included, which the search could not use (it ends 0.1 days before the data end). Out: results/045_three_dips.tsv
+import csv, numpy as np
+from scipy.optimize import minimize
+z = np.load('planet_data/processed/joined/real_light.npz'); z = {k: z[k] for k in z.files}; at = np.where(z['tic'] == 233236594)[0]; out = []
+def trap(x, D, T, g, c): u = np.abs(x - c); h = T / 2; f = h * (1 - min(max(g, .02), 1)); return -D * np.clip((h - u) / max(h - f, 1e-6), 0, 1)
+for S, t in ((22, 1926.2), (74, 3338.68), (85, 3621.0)):
+    k = at[z['sector'][at] == S][0]; x = z['t0'][k] + np.arange(1420) * z['dt'][k]; y = z['flux'][k] - 1.; q = np.isfinite(y) & (np.abs(x - t) < 1.6); x, y = x[q], y[q]; model = lambda p: p[4] + p[5] * (x - t) + trap(x, *p[:4]); fit = lambda v, p0, n: minimize(lambda p: ((v - model(p))**2).sum(), p0, method='Nelder-Mead', options=dict(maxiter=n, maxfev=n, xatol=1e-6, fatol=1e-12))
+    b = min((fit(y, (.005, T, .3, t + d, 0, 0), 6000) for T in (.45, .55) for d in (-.1, 0, .1)), key=lambda r: r.fun).x; r = y - model(b); rng = np.random.default_rng(1); e = np.std([fit(model(b) + rng.permutation(r), b, 1500).x for _ in range(60)], 0); out.append(dict(sector=S, middle=round(b[3], 4), error=round(e[3], 4), hours=round(b[1] * 24, 2), hours_error=round(e[1] * 24, 2), depth_percent=round(b[0] * 100, 4), depth_error=round(e[0] * 100, 4)))
+w = csv.DictWriter(open('results/045_three_dips.tsv', 'w', newline=''), out[0].keys(), delimiter='\t'); w.writeheader(); w.writerows(out); [print(*o.values()) for o in out]; a, b, c = (o['middle'] for o in out); n = np.array([0, 5, 6]); T = np.array([a, b, c]); p = np.polyfit(n, T, 1); print(f'spacing {(b - a) / 5:.3f} (five times) and {c - b:.3f} days; one constant period {p[0]:.3f} days leaves', ((T - np.polyval(p, n)) * 24).round(1), 'hours')

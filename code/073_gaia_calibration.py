@@ -1,0 +1,17 @@
+# Step 073. What Gaia's warning signs are worth, measured on the known planets and candidates among the joined stars: velocity spread at the same brightness, missing or poor position fit, bent path. Out: results/073_gaia_calibration.tsv
+import csv, glob, numpy as np
+RES = 'results/'; F = lambda v: float(v) if v not in ('', None, 'nan', 'null') else np.nan; L = list(csv.DictReader(open(RES + '044_labels.tsv', encoding='utf8'), delimiter='\t'))
+K = [r for r in L if r['known_kind'] == 'planet' and np.isfinite(F(r['rv_amplitude'])) and np.isfinite(F(r['g_mag']))]; E = [r for r in L if (r['label'] == 'double star likely' or r['known_kind'] == 'eclipsing') and np.isfinite(F(r['rv_amplitude'])) and np.isfinite(F(r['g_mag']))]; a = lambda Q, k: np.array([F(r[k]) for r in Q]); kg, kr, eg, er = a(K, 'g_mag'), a(K, 'rv_amplitude'), a(E, 'g_mag'), a(E, 'rv_amplitude'); print(len(K), 'confirmed planets and', len(E), 'double stars with Gaia velocities')
+for lo, hi in ((8, 10), (10, 11), (11, 12), (12, 12.7), (12.7, 13.3), (13.3, 14)):
+    k, e = (kg >= lo) & (kg < hi), (eg >= lo) & (eg < hi); print(f'G {lo}-{hi}: planets {k.sum()}: median {np.median(kr[k]):.1f}, 90% below {np.percentile(kr[k], 90):.1f} km/s | double stars {e.sum()}: median {np.median(er[e]):.1f}, above the planets 90%: {(er[e] > np.percentile(kr[k], 90)).mean():.2f}')
+S = list(csv.DictReader(open(RES + '060_star_list.tsv'), delimiter='\t')); LB = {r['tic']: r for r in L}; sg = {}
+for f in glob.glob('planet_data/raw/gaia_dr4_verify/facts_accel_*.csv'):
+    for q in csv.DictReader(open(f)):
+        for r in S:
+            if np.hypot((F(q['ra']) - F(r['ra'])) * np.cos(np.radians(F(r['dec']))), F(q['dec']) - F(r['dec'])) * 3600 < 4: sg[r['tic']] = (q['solution_type'], round(F(q['significance']), 1))
+c = [r['tic'] for r in S if r['group'] == 'control planet']; print('bent path (acceleration) among', len(c), 'control planets:', [(t, sg[t]) for t in c if t in sg]); allp = [r for r in L if r['known_kind'] == 'planet']; print('no position fit among', len(allp), 'joined confirmed planets:', round(np.mean([not np.isfinite(F(r['ruwe'])) for r in allp]), 3), '; RUWE above 1.4:', round(np.nanmean([F(r['ruwe']) > 1.4 for r in allp if np.isfinite(F(r['ruwe']))]), 3)); dbl = [r for r in L if r['label'] == 'double star likely']; print('the same for', len(dbl), 'double stars:', round(np.mean([not np.isfinite(F(r['ruwe'])) for r in dbl]), 3), round(np.nanmean([F(r['ruwe']) > 1.4 for r in dbl if np.isfinite(F(r['ruwe']))]), 3))
+out = []
+for r in S:
+    if r['group'].startswith('control'): continue
+    l = LB[r['tic']]; g, v = F(l['g_mag']), F(l['rv_amplitude']); k = np.abs(kg - g) < .4; out.append(dict(tic=r['tic'], group=r['group'], g_mag=round(g, 2), velocity_spread=round(v, 1), planets_at_this_brightness=int(k.sum()), share_of_planets_with_less=round(float((kr[k] < v).mean()), 2) if k.sum() > 7 and np.isfinite(v) else '', position_fit=l['ruwe'][:5], bent_path=sg.get(r['tic'], ('', ''))[0], bent_strength=sg.get(r['tic'], ('', ''))[1]))
+w = csv.DictWriter(open(RES + '073_gaia_calibration.tsv', 'w', newline=''), out[0].keys(), delimiter='\t'); w.writeheader(); w.writerows(out); print('stars of interest, velocity spread larger than that of 90% of the planets as bright:'); [print(' ', *o.values()) for o in out if o['group'] in ('planet-like', 'five', 'unsure') and o['share_of_planets_with_less'] != '' and o['share_of_planets_with_less'] >= .9]

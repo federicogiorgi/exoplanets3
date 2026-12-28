@@ -185,8 +185,8 @@ following changes were made with all results in view.
 (c) Neighbors. A match beyond 2 arcsec is listed and not judged.
 
 
-7. Dips in TESS light curves (Sections 2.9, 2.10 and 3.7, Tables S9 to S12)
----------------------------------------------------------------------------
+7. Dips in TESS light curves, sectors 14 and 40 (Section 2.9, Tables S9 to S12)
+-------------------------------------------------------------------------------
 Status: written before any dip was searched. The limits of the checks were set on
 the stars whose TIC number ends in 0 (one in ten) and then applied unchanged to
 the others.
@@ -234,8 +234,8 @@ Changes and notes
     the same one, applied to sectors 14 and 40. The joined stars are the same.
 
 
-8. Allowed periods against Gaia orbits (Sections 2.10 and 3.8)
---------------------------------------------------------------
+8. Allowed periods against Gaia orbits, sectors 14 and 40 (Section 2.10)
+------------------------------------------------------------------------
 Status: one comparison, made after the joined stars were final. The dips were not
 changed afterwards.
 
@@ -244,3 +244,93 @@ Agreement    The Gaia period differs from an allowed period by less than 0.2%.
 Companions   In 20 of the 23 stars the companion measured by Gaia is a star (orbit with
              spectroscopic or eclipsing solution, or velocity above 3 km/s).
 Chance       Each Gaia period shifted at random by 1 to 10%, 400 times.
+
+
+9. Search of all TESS sectors (Sections 2.9, 2.10, 3.7 and 3.8, Tables S15, S16 and S18)
+----------------------------------------------------------------------------------------
+Status: written after test 7 and before any light curve outside sectors 14 and 40
+was read. Changed later, as listed below.
+
+Light curves Sectors 1 to 86, on the same grid of 30 min. At least half of the images
+             of each half hour must be good.
+Search       As in test 7, with the same checks and limits.
+Single dips  Strength of 10 or more instead of 8, because 8 had given slightly too many
+             false positives. The number was read on sectors 14 and 40, and then checked
+             on sectors 4 and 30.
+Joining      Dips of strength 8 or more that pass every check, at most two per star and
+             sector. At least two must match and lie in different sectors. Allowed
+             periods as in test 7, over all sectors. Periods are ranked by the number of
+             dips they explain.
+False joins  Counted on the light curves turned upside down, and by exchanging the dips
+             of similar stars.
+
+Goals written beforehand, and results
+(a) Fewer than 1 false single dip per 1000 stars.
+    Result: met in 77 of the 78 sectors with stars more than 40 degrees from the
+    ecliptic (median 0.56). Real single dips are 0.74 per 1000 stars, against 0.56 in
+    the light curves turned upside down, so most of them cannot be told from false ones.
+(b) False joins below 10% of the joined stars.
+    Result: up to 40%. Missed. With three dips or more: up to 3.3%.
+(c) At least 80% of the known planets and candidates with periods above 13.5 days and
+    strong dips in two sectors are joined, with the true period among the allowed ones.
+    Result: 87% joined, 78% with the true period. Missed by a little. For artificial
+    planets: 84%.
+
+Changes made after results were known
+(a) Asteroids. In sector 4 the light curves turned upside down showed many false dips
+    near the ecliptic: asteroids that cross the image brighten the star for some hours.
+    False positives are therefore counted more than 40 degrees from the ecliptic. This was
+    decided on sector 4. Sector 30 was judged afterwards.
+(b) Gaps. True periods of known planets were rejected almost only where the missing dip
+    falls next to a gap in the data. A period is now excluded only if there are at
+    least 8 measurements on both sides of the expected dip. For the known objects the
+    share with the true period allowed rose from 74.6% to 77.9%. No unexplained star
+    depends on this change.
+(c) Gaia orbits. A star whose Gaia orbit has one of the allowed periods is called a
+    likely double star. Ten stars depend on this rule alone. The companions that Gaia
+    sees weigh about 80 to 740 times the mass of Jupiter: they are stars.
+
+
+10. Checks of the unexplained stars (Sections 2.11 and 3.9, Table S17, File S1)
+-------------------------------------------------------------------------------
+Status: the questions and limits were written before any star was measured again.
+Changes are listed below.
+
+Stars        The 197 joined stars without an explanation. Controls: 45 confirmed planets
+             and 6 stars with a known eclipsing neighbor among the joined stars.
+Images       11 x 11 pixels of the TESS full-frame images around each star, up to 4 dips
+             per star (6 for the most promising ones).
+Questions    1. Is the dip seen in the images, at 5 standard errors or more?
+             2. Do depth and duration agree between the dips?
+             3. Is the light lost at the star?
+             4. Is there a gap, a jump of the background, or the same dip in other stars?
+             5. Do the slopes take more than 80% of the dip (a grazing path)?
+             6. Is the dip longer than a circular orbit of the allowed period can give?
+             7. Is there a second dip, or do odd and even dips differ?
+             8. Is the companion larger than 16 Earth radii?
+             9. Does Gaia see signs of a second star?
+            10. Is the star in a published list?
+Result       No doubt: inspected by the author. One doubt: undecided. More than one, or
+             one that a planet cannot have: rejected.
+The author   Graded all 20 stars without doubts: 12 clear, 8 less clear.
+Candidates   The nine stars with three dips or more explained by one period. The eleven
+             stars with two dips passed the checks but are not counted as candidates.
+
+Changes made while the checks ran
+(a) Place. The position of the lost light is averaged over the dips as a direction on
+    the sky. A star fails if the distance is above 3 standard errors and another Gaia
+    star is nearer to the lost light. On 41 confirmed planets (the others had no usable
+    image) the distance is below 6.4 arcsec in 95% of cases.
+(b) Stars closer than 6 arcsec cannot be separated by TESS. If they could make the dip by
+    losing at most half of their light, this counts as one doubt.
+(c) Signs of Gaia were calibrated on 251 confirmed planets. A poor position fit (RUWE
+    above 1.4) is found in 2% of them and in 27% of the likely double stars, so it
+    counts. Velocities count only if they spread more than for 90% of the planets of
+    the same brightness.
+(d) Companions of 14 to 16 Earth radii count as one doubt.
+(e) Dips found at moments that the search had not used confirm a period only if they are
+    unlikely to occur by chance on that star (below 5%). The slow changes of spotted stars are
+    removed first. One star with a chance of 19% is counted among those with two dips.
+(f) The first dip of TIC 233236594 was found by eye. It ends two hours before the end of
+    the data of sector 22, too close for the search. It was then measured like the
+    others, and compared with 9560 stars of the same detector at the same moment.

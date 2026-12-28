@@ -45,8 +45,8 @@ def orbit(a):                        # allowed periods of one star
                 if any(abs(D['t'][j] - tc) < H + .06 for j in shown): continue
                 err = 1 / 48 * (1 + 2 * abs(tc - mid) / span); k0 = (tc - t0) / dt; h = H / dt; look = []
                 for s in np.arange(-err, err + .011, 1 / 48) / dt if err < .5 else ():
-                    a = np.arange(max(0, int(np.ceil(k0 + s - h * .8))), min(N, int(np.floor(k0 + s + h * .8)) + 1)); b = np.r_[np.arange(max(0, int(k0 + s - h * 1.3 - 30)), max(0, int(k0 + s - h * 1.3))), np.arange(min(N, int(k0 + s + h * 1.3) + 1), min(N, int(k0 + s + h * 1.3) + 31))]; fa, fb = f[a], f[b]; na, nb = np.isfinite(fa).sum(), np.isfinite(fb).sum()
-                    if na < max(2, .5 * h * 1.6) or nb < 8: look = None; break
+                    a = np.arange(max(0, int(np.ceil(k0 + s - h * .8))), min(N, int(np.floor(k0 + s + h * .8)) + 1)); b = np.r_[np.arange(max(0, int(k0 + s - h * 1.3 - 30)), max(0, int(k0 + s - h * 1.3))), np.arange(min(N, int(k0 + s + h * 1.3) + 1), min(N, int(k0 + s + h * 1.3) + 31))]; fa, fb = f[a], f[b]; na = np.isfinite(fa).sum(); nl, nr = np.isfinite(f[b[b < k0 + s]]).sum(), np.isfinite(f[b[b > k0 + s]]).sum()
+                    if na < max(2, .5 * h * 1.6) or min(nl, nr) < 8: look = None; break      # next to a gap nothing is contradicted: measurements are needed on both sides, as in the search
                     look.append((np.nanmedian(fb) - np.nanmean(fa), sg / np.sqrt(na) * 1.3))
                 if not look: continue
                 tested += 1; dim, er = max(look)

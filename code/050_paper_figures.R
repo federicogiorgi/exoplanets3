@@ -1,7 +1,7 @@
 # Step 050. The figures of the paper, 600 dots per inch, panel letters only (titles and explanations are in the captions).
-# Usage: 050_paper_figures.R <1 ... 7>. Out: paper/figures/Figure_<n>.png
+# Usage: 050_paper_figures.R <1 ... 7> [folder]. Out: paper/version2/figures/Figure_<n>.png, or the folder given (version 3: paper/figures/)
 suppressPackageStartupMessages({library(data.table); library(ggplot2); library(patchwork)}); setDTthreads(1); set.seed(1)
-P <- "planet_data/processed/"; OUT <- "paper/figures/"; which <- as.integer(commandArgs(TRUE)[1])
+P <- "planet_data/processed/"; OUT <- if (length(commandArgs(TRUE)) > 1) commandArgs(TRUE)[2] else "paper/version2/figures/"; which <- as.integer(commandArgs(TRUE)[1])
 ink <- "#1f1f1f"; soft <- "#5f5f5f"; line <- "#d9d9d9"; blue <- "#257de0"; red <- "#d9482b"; grey <- "#8a8a8a"
 th <- theme_minimal(base_size = 9, base_family = "Arial") + theme(text = element_text(colour = ink), axis.text = element_text(colour = ink, size = 8), axis.title = element_text(size = 8.5), panel.grid.minor = element_blank(), panel.grid.major = element_line(colour = "#ebebeb", linewidth = .3),
   strip.text = element_text(hjust = 0, colour = ink, size = 8.5), legend.position = "none", plot.tag = element_text(face = "bold", size = 11), plot.tag.position = c(0, 1), plot.margin = margin(8, 6, 4, 6), plot.background = element_rect(fill = "white", colour = NA))
@@ -29,7 +29,7 @@ if (which == 1) {
     scale_y_continuous(breaks = -(1:10), labels = paste("Star", 1:10), expand = c(0, 0)) + annotate("segment", x = 3.5, xend = 3.5, y = -.5, yend = -10.5, colour = "white", linewidth = 2.5) + coord_cartesian(clip = "off") +
     labs(y = NULL, tag = "(b)") + th + theme(panel.grid.major = element_blank())
   q <- fread("results/004_pooling.tsv")
-  C <- ggplot(q, aes(stars_pooled, 100 * correct_assignment)) + geom_hline(yintercept = 50, linetype = 2, colour = grey, linewidth = .4) + annotate("text", x = 4500, y = 52.5, hjust = 1, label = "coin toss", size = small, colour = soft) + geom_line(colour = blue, linewidth = .8) + geom_point(colour = blue, size = 2.2) +
+  C <- ggplot(q, aes(stars_pooled, 100 * correct_assignment)) + geom_hline(yintercept = 50, linetype = 2, colour = grey, linewidth = .4) + annotate("text", x = 4500, y = 52.5, hjust = 1, label = "random selection", size = small, colour = soft) + geom_line(colour = blue, linewidth = .8) + geom_point(colour = blue, size = 2.2) +
     geom_text(aes(label = ifelse(correct_assignment > .99, sprintf("%.1f%%", 100 * correct_assignment), sprintf("%.0f%%", 100 * correct_assignment + 1e-9)), hjust = c(0, rep(1.15, 5), .75), vjust = c(1.9, rep(-.35, 5), -.9)), size = small, colour = ink) + scale_x_log10(breaks = 10^(0:3), labels = c("1", "10", "100", "1000"), limits = c(.8, 4500)) + scale_y_continuous(limits = c(40, 108), breaks = seq(40, 100, 20), labels = pct) + labs(x = "Similar stars pooled (simulation)", y = "Assigned to the right kind", tag = "(c)") + th
   save((A | B | C) + plot_layout(widths = c(1, 1.15, 1.25)), 1, 17.6, 7.6) }
 

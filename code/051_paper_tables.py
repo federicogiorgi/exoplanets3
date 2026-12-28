@@ -1,8 +1,8 @@
 # Step 051. Supplementary tables of the paper, with one README that explains every column.
-# Needs the star table as text: written by 051_star_table.R. Out: paper/supp/
+# Needs the star table as text: written by 051_star_table.R. Out: paper/version2/supp/
 import csv, gzip, glob, os
 # columns of Table S5 and of its rocky planets are called earth_sized: their size is known, their composition is not
-O = 'paper/supp/'; R = 'results/'; os.makedirs(O, exist_ok=True)
+O = 'paper/version2/supp/'; R = 'results/'; os.makedirs(O, exist_ok=True)
 rd = lambda f: list(csv.DictReader(gzip.open(f, 'rt', encoding='utf8') if f.endswith('.gz') else open(f, encoding='utf8'), delimiter='\t'))
 readme = []; rows_of = {}
 def out(name, title, cols, rows, note=''):

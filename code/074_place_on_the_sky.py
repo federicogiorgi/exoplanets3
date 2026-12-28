@@ -1,0 +1,16 @@
+# Step 074. The place of the lost light as a direction on the sky, averaged over the dips of a star: a neighbour gives the same place in every sector, noise does not. Out: results/074_place.tsv
+import csv, collections, importlib.util, numpy as np
+RES = 'results/'; F = lambda v: float(v) if v not in ('', None, 'nan') else np.nan; sp = importlib.util.spec_from_file_location('m', 'code/062_measure.py'); M = importlib.util.module_from_spec(sp); sp.loader.exec_module(M)
+S = list(csv.DictReader(open(RES + '060_star_list.tsv'), delimiter='\t')); src = M.surroundings(S); D = collections.defaultdict(list); [D[r['tic']].append(r) for r in csv.DictReader(open(RES + '062_dips_measured.tsv'), delimiter='\t')]; out = []
+for s in S:
+    q = [(F(r['east']), F(r['north']), F(r['e_sky'])) for r in D[s['tic']] if r.get('east') and np.isfinite(F(r['e_sky'])) and F(r['place_strength']) > 4 and F(r['e_sky']) < 12]
+    if not q: out.append(dict(tic=s['tic'], group=s['group'], images=0)); continue
+    e, n, sg = np.array(q).T; w = 1 / (sg**2 + 2.5**2); E, N = (e * w).sum() / w.sum(), (n * w).sum() / w.sum(); sc = np.sqrt((((e - E)**2 + (n - N)**2) * w).sum() / max(2 * len(q) - 2, 1)) if len(q) > 1 else 1; er = max(1, sc) / np.sqrt(w.sum()); r = np.hypot(E, N); me = next(v for v in src[s['tic']] if v[7]); dep = F(s['depth']) * F(s['crowding']); C = []
+    for v in src[s['tic']]:          # Gaia stars near the lost light and bright enough
+        x, y = (v[1] - me[1]) * np.cos(np.radians(me[2])) * 3600, (v[2] - me[2]) * 3600; need = dep * 10**(.4 * (v[5] - me[5]))
+        if need < 1: C.append((np.hypot(x - E, y - N), v[6], np.hypot(x, y), need, v[7], v[0]))
+    C.sort(); best = C[0] if C else (np.nan,) * 6; nb = next((c for c in C if not c[4]), None); out.append(dict(tic=s['tic'], group=s['group'], images=len(q), east=round(E, 1), north=round(N, 1), distance_arcsec=round(r, 1), error_arcsec=round(er, 1), sigma=round(r / er, 1), scatter=round(sc, 1), nearest_is_star=int(bool(best[4])) if C else '', nearest_neighbour=f'G {nb[1]:.1f} at {nb[2]:.0f} arcsec, {nb[0]:.0f} from the lost light, would need a {100 * nb[3]:.0f}% dip' if nb else 'none bright enough'))
+w = csv.DictWriter(open(RES + '074_place.tsv', 'w', newline=''), list(max(out, key=len)), delimiter='\t', restval=''); w.writeheader(); w.writerows(out); c = [o for o in out if o['group'] == 'control planet' and o['images']]; d = np.array([o['distance_arcsec'] for o in c]); g = np.array([o['sigma'] for o in c]); print(len(c), 'confirmed planets: distance 50%', np.median(d), '90%', np.percentile(d, 90), '95%', np.percentile(d, 95), '; sigma 90%', np.percentile(g, 90), '95%', np.percentile(g, 95)); print('largest', sorted([(o['distance_arcsec'], o['sigma'], o['tic']) for o in c])[-6:]); print('neighbours:', [(o['distance_arcsec'], o['sigma'], o['nearest_is_star']) for o in out if o['group'] == 'control neighbour'])
+for o in out:
+    if o['group'] in ('planet-like', 'five', 'unsure') and o['images']: print(o['tic'], o['group'][:7], o['images'], f"{o['distance_arcsec']}+-{o['error_arcsec']} ({o['sigma']})", 'scatter', o['scatter'], 'star nearest' if o['nearest_is_star'] else 'OTHER NEAREST', '|', o['nearest_neighbour'])
+    elif o['group'] in ('planet-like', 'five', 'unsure'): print(o['tic'], o['group'], 'no usable image')
